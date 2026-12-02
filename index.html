@@ -35,8 +35,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 </div>
 <div class="iframe-wrap">
   <iframe id="frame1" class="active" src="merchant-monitor.html"></iframe>
-  <iframe id="frame2" src="grade_dashboard.html"></iframe>
-  <iframe id="frame3" src="install-monitor.html"></iframe>
+  <iframe id="frame2" data-src="grade_dashboard.html"></iframe>
+  <iframe id="frame3" data-src="install-monitor.html"></iframe>
 </div>
 <script>
 document.querySelectorAll('.tab').forEach(function(t){
@@ -44,7 +44,10 @@ document.querySelectorAll('.tab').forEach(function(t){
     document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
     document.querySelectorAll('.iframe-wrap iframe').forEach(function(f){f.classList.remove('active')});
     t.classList.add('active');
-    document.getElementById(t.dataset.target).classList.add('active');
+    var f=document.getElementById(t.dataset.target);
+    /* 懒加载：首次切换到该标签页时才载入 iframe，避免 4.8MB 安装卡看板拖慢首屏 */
+    if(!f.getAttribute('src') && f.dataset.src){ f.setAttribute('src', f.dataset.src); }
+    f.classList.add('active');
   };
 });
 </script>
