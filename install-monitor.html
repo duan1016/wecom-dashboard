@@ -498,7 +498,8 @@ table thead .grp-info .grp-sub{display:block;font-size:10.5px;font-weight:400;op
     var s = state.centerStart, e = state.centerEnd;
     if (!s || !e) return null;
     if (s > e){ var t = s; s = e; e = t; }
-    return { s:s, e:e, ps:shiftYear(s,-1), pe:shiftYear(e,-1) };
+    var ec = clampEnd(e);
+    return { s:s, e:ec, ps:shiftYear(s,-1), pe:shiftYear(ec,-1) };
   }
   function centerRangeLabel(){
     var r = centerRange();
@@ -1143,9 +1144,14 @@ table thead .grp-info .grp-sub{display:block;font-size:10.5px;font-weight:400;op
     var s = state.chanStart, e = state.chanEnd;
     if (!s || !e) return null;
     if (s > e){ var t = s; s = e; e = t; }
-    /* 同比：整体前移一年 */
-    var ps = shiftYear(s, -1), pe = shiftYear(e, -1);
-    return { s:s, e:e, ps:ps, pe:pe, label: rangeLabel(g, s, e) };
+    /* 当期未结束（如 2026-12 只有 1 天数据）时按数据实际截止日截断，
+       同比同步前移，保证「本期的天数 = 上年同期的天数」 */
+    var ec = clampEnd(e);
+    var ps = shiftYear(s, -1), pe = shiftYear(ec, -1);
+    return { s:s, e:ec, ps:ps, pe:pe, label: rangeLabel(g, s, ec) };
+  }
+  function clampEnd(e){
+    return (state.dates.end && e > state.dates.end) ? state.dates.end : e;
   }
   function shiftYear(d, delta){
     var y = parseInt(d.slice(0,4), 10) + delta;
@@ -1161,7 +1167,8 @@ table thead .grp-info .grp-sub{display:block;font-size:10.5px;font-weight:400;op
     var s = state.custStart, e = state.custEnd;
     if (!s || !e) return null;
     if (s > e){ var t = s; s = e; e = t; }
-    return { s:s, e:e, ps:shiftYear(s,-1), pe:shiftYear(e,-1) };
+    var ec = clampEnd(e);
+    return { s:s, e:ec, ps:shiftYear(s,-1), pe:shiftYear(ec,-1) };
   }
   function custRangeLabel(){
     var r = custRange();
