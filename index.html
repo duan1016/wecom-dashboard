@@ -19,6 +19,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 .iframe-wrap{position:relative;width:100%;height:calc(100vh - 110px);overflow:hidden}
 .iframe-wrap iframe{width:100%;height:100%;border:none;display:none}
 .iframe-wrap iframe.active{display:block}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;color:#8496a8;background:#f0f2f5;z-index:2}
+.loading.hide{display:none}
+.spin{width:18px;height:18px;border:2.5px solid #dbe7f1;border-top-color:#2d6cb3;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -31,12 +35,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 <div class="tabs">
   <div class="tab active" data-target="frame1">区域授权客户监控看板<span class="badge">16城市</span></div>
   <div class="tab" data-target="frame2">美云销商户分级看板<span class="badge">1670户</span></div>
-  <div class="tab" data-target="frame3">客户安装情况监控看板<span class="badge">安装卡</span></div>
+  <div class="tab" data-target="frame3" data-src="install-monitor.html">客户安装情况监控看板<span class="badge">安装卡</span></div>
 </div>
 <div class="iframe-wrap">
   <iframe id="frame1" class="active" src="merchant-monitor.html"></iframe>
-  <iframe id="frame2" data-src="grade_dashboard.html"></iframe>
-  <iframe id="frame3" data-src="install-monitor.html"></iframe>
+  <iframe id="frame2" src="grade_dashboard.html"></iframe>
+  <iframe id="frame3"></iframe>
+  <div class="loading hide" id="loadTip"><span class="spin"></span><span>安装数据加载中（约 5MB，首次打开稍慢）…</span></div>
 </div>
 <script>
 document.querySelectorAll('.tab').forEach(function(t){
@@ -44,9 +49,14 @@ document.querySelectorAll('.tab').forEach(function(t){
     document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
     document.querySelectorAll('.iframe-wrap iframe').forEach(function(f){f.classList.remove('active')});
     t.classList.add('active');
-    var f=document.getElementById(t.dataset.target);
-    /* 懒加载：首次切换到该标签页时才载入 iframe，避免 4.8MB 安装卡看板拖慢首屏 */
-    if(!f.getAttribute('src') && f.dataset.src){ f.setAttribute('src', f.dataset.src); }
+    var f = document.getElementById(t.dataset.target);
+    // 懒加载：第一次点开该标签时才加载 iframe，避免门户首屏下载 5MB 数据
+    if (t.dataset.src && !f.getAttribute('src')){
+      var tip = document.getElementById('loadTip');
+      if (tip) tip.classList.remove('hide');
+      f.onload = function(){ if (tip) tip.classList.add('hide'); };
+      f.setAttribute('src', t.dataset.src);
+    }
     f.classList.add('active');
   };
 });
