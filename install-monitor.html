@@ -52,7 +52,7 @@ body{
 .btn:focus-visible{outline:2px solid var(--blue-500);outline-offset:2px}
 
 /* 卡片 */
-.card{background:#fff;border:1px solid var(--line-soft);border-radius:var(--radius);box-shadow:var(--shadow);margin-top:16px;overflow:hidden}
+.card{background:#fff;border:1px solid var(--line-soft);border-radius:var(--radius);box-shadow:var(--shadow);margin-top:10px;overflow:hidden}
 .card-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
 .card-hd-l{display:flex;align-items:center;gap:9px;min-width:0}
 .card-hd h2{margin:0;font-size:15.5px;font-weight:650;display:flex;align-items:center;gap:8px}
@@ -80,12 +80,12 @@ body{
 /* 周期分组：5 个口径（日/月/季/年/自定义）自适应换行，任何屏宽都不横拉 */
 .period-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px}
 .period{border:1px solid var(--line-soft);border-radius:11px;overflow:hidden;background:#fff}
-.period-hd{padding:9px 13px;background:var(--blue-100);font-size:13px;font-weight:650;color:var(--blue-900);display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line-soft)}
+.period-hd{padding:7px 10px;background:var(--blue-100);font-size:13px;font-weight:650;color:var(--blue-900);display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line-soft)}
 .period-hd .rng{font-size:11.5px;font-weight:400;color:var(--blue-700);opacity:.85;font-variant-numeric:tabular-nums}
-.period-bd{padding:11px 13px;display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.pm{background:var(--blue-50);border-radius:9px;padding:9px 10px;border:1px solid var(--line-soft)}
+.period-bd{padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pm{background:var(--blue-50);border-radius:7px;padding:7px 8px;border:1px solid var(--line-soft)}
 .pm-t{font-size:11.5px;color:var(--ink-3);margin-bottom:3px}
-.pm-v{font-size:17.5px;font-weight:660;font-variant-numeric:tabular-nums;line-height:1.2;word-break:break-all}
+.pm-v{font-size:16px;font-weight:660;font-variant-numeric:tabular-nums;line-height:1.2;word-break:break-all}
 .pm-y{font-size:11.5px;margin-top:3px;font-weight:600;font-variant-numeric:tabular-nums}
 .pm-y.up{color:var(--up)} .pm-y.down{color:var(--down)} .pm-y.flat{color:var(--ink-3)}
 .period-note{grid-column:1/-1;padding:14px 10px;font-size:12px;color:var(--ink-3);line-height:1.6;text-align:center}
@@ -142,7 +142,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:900px;backgro
 thead th{background:var(--blue-100);color:var(--blue-900);font-weight:640;text-align:right;padding:9px 11px;white-space:nowrap;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2;font-size:12.5px}
 thead th.l{text-align:left}
 thead tr.grp th{background:var(--blue-700);color:#fff;text-align:center;font-size:12px;border-bottom:1px solid var(--blue-700)}
-tbody td{padding:9px 11px;text-align:right;border-bottom:1px solid var(--line-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
 tbody td.l{text-align:left}
 tbody tr:hover{background:var(--blue-50)}
 tbody tr:last-child td{border-bottom:0}
@@ -1373,13 +1373,16 @@ table thead .grp-info .grp-sub{display:block;font-size:10.5px;font-weight:400;op
             '<button class="btn btn-sm" data-act="csv-channel" type="button"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>导出表格</button>' +
           '</div>' +
         '</div>' +
-        '<div class="card-bd">' +
-          '<div class="filters" style="margin-bottom:10px">' +
-            '<div class="fld"><label for="chanMode">运营模式</label><select class="sel" id="chanMode">' +
-              '<option value="">直营 + 非直营</option>' + MODES.map(function(m){
-                return '<option value="' + m + '"' + (state.chanMode===m?' selected':'') + '>' + m + '</option>';
-              }).join('') +
-            '</select></div>' +
+        '<div class="card-bd" style="padding:10px 16px">' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">' +
+            '<div class="fld" style="flex-direction:row;align-items:center;gap:6px;margin:0">' +
+              '<label for="chanMode" style="font-size:12px;color:var(--ink-3);white-space:nowrap">运营模式</label>' +
+              '<select class="sel" id="chanMode" style="height:32px;font-size:13px;padding:0 28px 0 8px">' +
+                '<option value="">直营 + 非直营</option>' + MODES.map(function(m){
+                  return '<option value="' + m + '"' + (state.chanMode===m?' selected':'') + '>' + m + '</option>';
+                }).join('') +
+              '</select>' +
+            '</div>' +
           '</div>' +
           '<div id="channelBody"></div>' +
         '</div>' +
@@ -1594,18 +1597,15 @@ table thead .grp-info .grp-sub{display:block;font-size:10.5px;font-weight:400;op
             '<button class="btn btn-sm" data-act="csv-cust" type="button"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>导出表格</button>' +
           '</div>' +
         '</div>' +
-        '<div class="card-bd">' +
-          '<div class="filters">' +
-            '<div class="fld" style="flex:1 1 210px;max-width:330px">' +
-              '<label for="custSearch">客户编码/名称</label>' +
-              '<div class="search-box" style="max-width:none">' +
-                '<svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>' +
-                '<input class="inp" id="custSearch" type="search" placeholder="输入编码或名称关键词" value="' + escapeHtml(state.custSearch) + '">' +
-              '</div>' +
+        '<div class="card-bd" style="padding:10px 16px">' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">' +
+            '<div class="search-box" style="max-width:300px;flex:0 0 auto">' +
+              '<svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>' +
+              '<input class="inp" id="custSearch" type="search" placeholder="输入编码或名称关键词" value="' + escapeHtml(state.custSearch) + '" style="padding-left:32px">' +
             '</div>' +
           '</div>' +
-          '<div class="chips" id="custChips"></div>' +
-          '<div id="custBody" style="margin-top:12px"></div>' +
+          '<div class="chips" id="custChips" style="margin-top:0"></div>' +
+          '<div id="custBody" style="margin-top:6px"></div>' +
         '</div>' +
       '</div>');
 
