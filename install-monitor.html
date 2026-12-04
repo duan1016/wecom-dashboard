@@ -97,7 +97,7 @@ body{
 .chart-box svg{display:block;width:100%;height:auto}
 /* 商品小类多选器 */
 .subcat-picker{position:relative}
-.subcat-picker .sc-btn{height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 12px;font-size:13px;font-family:inherit;color:var(--blue-700);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.subcat-picker .sc-btn{height:30px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 12px;font-size:13px;font-family:inherit;color:var(--blue-700);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .subcat-picker .sc-btn:hover{border-color:var(--blue-500);color:var(--blue-900)}
 .subcat-picker .sc-btn.on{border-color:var(--blue-500);background:var(--blue-50)}
 .subcat-picker .sc-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(16,58,102,.14);padding:7px;min-width:150px}
@@ -792,7 +792,6 @@ table thead .grp-info .grp-sub{display:block;font-size:10.5px;font-weight:400;op
           regionPickerHtml('rpCenter', state.custRegions, 'right') +
           '<div class="fld" style="min-width:0"><label for="centerBrand">品牌</label><select class="sel" id="centerBrand" style="height:30px;font-size:12px;padding:0 24px 0 8px">' + brandOpts + '</select></div>' +
               subcatPicker +
-              subcatPicker +
           '<div class="cd-range">' +
             '<span class="cd-label">自定义日期</span>' +
             '<input class="inp cd-date" id="centerStart" type="date" value="' + escapeHtml(state.centerStart) + '" aria-label="自定义开始日期">' +
@@ -828,8 +827,8 @@ table thead .grp-info .grp-sub{display:block;font-size:10.5px;font-weight:400;op
 
   /* 中心模块：自定义起止日期，改动即重算周期卡片（柱状图仍按 1-12 月同期对比） */
   var csd = el('centerStart'), ced = el('centerEnd');
-  if (csd) csd.addEventListener('change', function(){ state.centerStart = this.value; renderCenterKpi(); });
-  if (ced) ced.addEventListener('change', function(){ state.centerEnd = this.value; renderCenterKpi(); });
+  if (csd) csd.addEventListener('change', function(){ state.centerStart = this.value; refreshAll(); });
+  if (ced) ced.addEventListener('change', function(){ state.centerEnd = this.value; refreshAll(); });
   /* 品牌筛选联动全局 */
   var cb = el('centerBrand');
   if (cb) cb.addEventListener('change', function(){ state.centerBrand = this.value; refreshAll(); });
@@ -1001,7 +1000,9 @@ table thead .grp-info .grp-sub{display:block;font-size:10.5px;font-weight:400;op
         var x = cx0 - groupW/2 + yi * (bw + 2);
         var y0 = Y(v), h = PT + ih - y0;
         s += '<rect x="' + x.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(h,1).toFixed(1) + '" rx="2" fill="' + COLORS[yi % COLORS.length] + '"\//>';
-        s += '<text x="' + (x + bw/2).toFixed(1) + '" y="' + (y0-5).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="#5b7086">' + fmtV(v) + '<\/text>';
+        var ly = yi % 2 === 0 ? (y0-5) : (y0+12);
+        var lc = yi % 2 === 0 ? '#5b7086' : '#ffffff';
+        s += '<text x="' + (x + bw/2).toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="8" fill="' + lc + '">' + fmtV(v) + '<\/text>';
       });
       s += '<text x="' + cx0.toFixed(1) + '" y="' + (PT+ih+16) + '" text-anchor="middle" font-size="10.5" fill="#8496a8">' + parseInt(mm,10) + '月<\/text>';
     });
@@ -1058,7 +1059,7 @@ table thead .grp-info .grp-sub{display:block;font-size:10.5px;font-weight:400;op
   /* 一级通路多选器 id 前缀为 cp；其余为二级通路 */
   function isChannelPicker(id){ return id.slice(0,2) === 'cp'; }
   function pickerItems(id){ return isChannelPicker(id) ? CHANNEL_PICKS : ALL_REGIONS; }
-  function pickerLabel(id){ return isChannelPicker(id) ? '全部一级通路' : '全部二级通路'; }
+  function pickerLabel(id){ return isChannelPicker(id) ? '一级通路' : '二级通路'; }
   function rpState(id){ var k = RP_IDS[id]; return k ? state[k] : null; }
   function regionKeys(sel){
     return ALL_REGIONS.filter(function(n){ return sel[n] !== false; });
@@ -1624,7 +1625,7 @@ table thead .grp-info .grp-sub{display:block;font-size:10.5px;font-weight:400;op
     var cr = custRange();
     var rg = cr ? { s:cr.s, e:cr.e } : { s:state.dates.start, e:state.dates.end };
     var yr = cr ? { s:cr.ps, e:cr.pe } : { s:shiftYear(state.dates.start,-1), e:shiftYear(state.dates.end,-1) };
-    YOY_BLOCK = !rangeCovered(yr.s, yr.e);
+    YOY_BLOCK = cr ? !rangeCovered(yr.s, yr.e) : false;
     var keyFn = function(r){
       if (!globalFilter(r)) return null;
       return custOf(r);
@@ -1913,7 +1914,7 @@ table thead .grp-info .grp-sub{display:block;font-size:10.5px;font-weight:400;op
     var cr = custRange();
     var rg = cr ? { s:cr.s, e:cr.e } : { s:state.dates.start, e:state.dates.end };
     var yr = cr ? { s:cr.ps, e:cr.pe } : { s:shiftYear(state.dates.start,-1), e:shiftYear(state.dates.end,-1) };
-    YOY_BLOCK = !rangeCovered(yr.s, yr.e);
+    YOY_BLOCK = cr ? !rangeCovered(yr.s, yr.e) : false;
     var keyFn = function(r){
       if (!globalFilter(r)) return null;
       return custOf(r);
@@ -2110,7 +2111,7 @@ table thead .grp-info .grp-sub{display:block;font-size:10.5px;font-weight:400;op
     var cr = custRange();
     var rg = cr ? { s:cr.s, e:cr.e } : { s:state.dates.start, e:state.dates.end };
     var yr = cr ? { s:cr.ps, e:cr.pe } : { s:shiftYear(state.dates.start,-1), e:shiftYear(state.dates.end,-1) };
-    YOY_BLOCK = !rangeCovered(yr.s, yr.e);
+    YOY_BLOCK = cr ? !rangeCovered(yr.s, yr.e) : false;
     var keyFn = function(r){
       if (!globalFilter(r)) return null;
       return custOf(r);
